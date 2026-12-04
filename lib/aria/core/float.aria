@@ -68,7 +68,7 @@ extension Float {
     }
 
     type func parse(s: String) {
-        if s.len() == 0 || s == "-" || s == "." {
+        if s.len() == 0 {
             return Result::Err("invalid float format");
         }
         
@@ -77,16 +77,22 @@ extension Float {
         val sign = 1;
         val decimal_found = false;
         val decimal_factor = 0.1f;
+        val s_list: List = s.chars();
 
-        val s: List = s.chars();
-
-        if s[0] == "-" {
+        # Handle leading sign
+        if s_list[0] == "-" {
             i = 1;
             sign = -1;
+        } elsif s_list[0] == "+" {
+            i = 1;
         }
 
-        while i < s.len() {
-            val chr = s[i];
+        # Allow leading decimal point: .5E2
+        val has_mantissa_digits = false;
+
+        # Parse mantissa (before E/e)
+        while i < s_list.len() {
+            val chr = s_list[i];
             if chr == "e" || chr == "E" {
                 break;
             }
@@ -100,6 +106,7 @@ extension Float {
                 if digit == Maybe::None {
                     return Result::Err("invalid float digit: " + chr);
                 }
+                has_mantissa_digits = true;
                 if decimal_found {
                     ret = ret + digit * decimal_factor;
                     decimal_factor = decimal_factor / 10;
@@ -110,34 +117,46 @@ extension Float {
             i += 1;
         }
 
+        # Must have at least one mantissa digit
+        if !has_mantissa_digits {
+            return Result::Err("invalid float format");
+        }
+
         ret = sign * ret;
 
-        if i < s.len() {
-            i += 1;
-            if i >= s.len() {
+        # Parse exponent (after E/e)
+        if i < s_list.len() {
+            i += 1;  # skip 'e' or 'E'
+            if i >= s_list.len() {
                 return Result::Err("missing exponent");
             }
 
             val exp_sign = 1;
-            if s[i] == "-" {
+            if s_list[i] == "-" {
                 exp_sign = -1;
                 i += 1;
-            } elsif s[i] == "+" {
+            } elsif s_list[i] == "+" {
                 i += 1;
             }
 
-            if i >= s.len() {
+            if i >= s_list.len() {
                 return Result::Err("missing exponent digits");
             }
 
             val exp_value = 0;
-            while i < s.len() {
-                val digit = char_to_int(s[i]);
+            val has_exp_digits = false;
+            while i < s_list.len() {
+                val digit = char_to_int(s_list[i]);
                 if digit == Maybe::None {
-                    return Result::Err("invalid float exponent digit: " + s[i]);
+                    return Result::Err("invalid float exponent digit: " + s_list[i]);
                 }
+                has_exp_digits = true;
                 exp_value = exp_value * 10 + digit;
                 i += 1;
+            }
+
+            if !has_exp_digits {
+                return Result::Err("missing exponent digits");
             }
 
             val exp = exp_sign * exp_value;
