@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: Apache-2.0
+import Float from aria.core.float;
+
+func assert_eq(actual: Float, expected: Float, msg: String) {
+    if actual != expected {
+        println("FAIL: {0} - got {1}, expected {2}".format(msg, actual, expected));
+    } else {
+        println("PASS: {0}".format(msg));
+    }
+}
+
+func assert_err(result: Result, msg: String) {
+    match result {
+        case Err(_) => { println("PASS: {0}".format(msg)); },
+        case Ok(val) => { println("FAIL: {0} - got Ok({1}), expected Err".format(msg, val)); },
+    }
+}
+
+func main() {
+    # Basic scientific notation
+    assert_eq(Float.parse("1.0E3").unwrap(), 1000.0f, "1.0E3");
+    assert_eq(Float.parse("1.0e3").unwrap(), 1000.0f, "1.0e3");
+    assert_eq(Float.parse("1.0E+3").unwrap(), 1000.0f, "1.0E+3");
+    assert_eq(Float.parse("1.0E-3").unwrap(), 0.001f, "1.0E-3");
+    
+    # No decimal point
+    assert_eq(Float.parse("1E3").unwrap(), 1000.0f, "1E3");
+    assert_eq(Float.parse("5E2").unwrap(), 500.0f, "5E2");
+    
+    # Leading decimal
+    assert_eq(Float.parse(".5E2").unwrap(), 50.0f, ".5E2");
+    assert_eq(Float.parse(".5e-1").unwrap(), 0.05f, ".5e-1");
+    
+    # Negative numbers
+    assert_eq(Float.parse("-1.0E3").unwrap(), -1000.0f, "-1.0E3");
+    assert_eq(Float.parse("-1.0E-3").unwrap(), -0.001f, "-1.0E-3");
+    assert_eq(Float.parse("-5E2").unwrap(), -500.0f, "-5E2");
+    
+    # With + sign
+    assert_eq(Float.parse("+1.0E3").unwrap(), 1000.0f, "+1.0E3");
+    assert_eq(Float.parse("+5E2").unwrap(), 500.0f, "+5E2");
+    
+    # Error cases
+    assert_err(Float.parse("1.0E"), "1.0E (missing exponent)");
+    assert_err(Float.parse("1.0E+"), "1.0E+ (missing exponent digits)");
+    assert_err(Float.parse("1.0E-"), "1.0E- (missing exponent digits)");
+    assert_err(Float.parse("E3"), "E3 (no mantissa)");
+    assert_err(Float.parse(".E3"), ".E3 (no mantissa digits)");
+    assert_err(Float.parse("1.0E3.5"), "1.0E3.5 (decimal in exponent)");
+    assert_err(Float.parse(""), "empty string");
+    assert_err(Float.parse("-"), "just minus");
+    assert_err(Float.parse("+"), "just plus");
+    assert_err(Float.parse("."), "just dot");
+    
+    println("All tests completed!");
+}
