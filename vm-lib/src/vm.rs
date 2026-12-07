@@ -228,7 +228,23 @@ fn get_lib_path(lib_name: &str) -> PathBuf {
     let exe_path = std::env::current_exe().expect("failed to get current exe path");
     let exe_dir = exe_path.parent().expect("failed to get exe directory");
     let lib_name = libloading::library_filename(lib_name);
-    exe_dir.join(lib_name)
+    let lib_path = exe_dir.join(&lib_name);
+    if lib_path.is_file() {
+        return lib_path;
+    }
+
+    if let Some(build_dir) = exe_dir
+        .ancestors()
+        .find(|dir| dir.file_name().is_some_and(|name| name == "build"))
+        && let Some(target_dir) = build_dir.parent()
+    {
+        let target_lib_path = target_dir.join(&lib_name);
+        if target_lib_path.is_file() {
+            return target_lib_path;
+        }
+    }
+
+    lib_path
 }
 
 fn unique_insert<T>(vec: &mut Vec<T>, item: T) -> &Vec<T>
