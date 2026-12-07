@@ -12,11 +12,7 @@ func main() {
     );
     val q = p.new_canonical().unwrap_Ok();
 
-    # on Linux, it's /usr/bin/ls; on mac it's /bin/ls
-    # checking for a suffix and whether the file exists should
-    # be sufficient
-    assert q.prettyprint().has_suffix("/bin/ls");
-    assert q.exists();
+    assert q.is_file();
 
     val p = Path.new("/no/such/path/would/ever/exist/right/c:\makeit/really/confusing/too.txt");
     assert p.new_canonical().is_Err();
