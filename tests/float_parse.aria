@@ -1,5 +1,4 @@
 # SPDX-License-Identifier: Apache-2.0
-import Float from aria.core.float;
 
 func main() {
     # Basic scientific notation
